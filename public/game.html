@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MRPG: Shadow Land</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/game.css"/>
+</head>
+<body class="game-body">
+
+<!-- Role Reveal Overlay -->
+<div id="roleRevealOverlay" class="role-reveal-overlay">
+  <div class="role-reveal-content">
+    <div class="rr-title">당신의 역할</div>
+    <div class="flip-card" id="flipCard">
+      <div class="flip-card-inner" id="flipCardInner">
+        <div class="flip-card-front">
+          <div class="card-mystery">?</div>
+          <div class="card-mystery-text">역할 확인 중...</div>
+        </div>
+        <div class="flip-card-back" id="flipCardBack">
+          <div class="role-emoji" id="revealEmoji">🔵</div>
+          <div class="role-reveal-name" id="revealName">시민</div>
+          <div class="role-reveal-team" id="revealTeam">시민팀</div>
+          <div class="role-reveal-desc" id="revealDesc">생존하여 마피아를 찾아라!</div>
+        </div>
+      </div>
+    </div>
+    <div class="rr-countdown" id="rrCountdown">게임 시작까지 5초...</div>
+  </div>
+</div>
+
+<!-- Spectator Banner -->
+<div id="spectatorBanner" class="spectator-banner" style="display:none;">
+  👁️ <strong>관전 모드</strong> — 모든 플레이어의 역할과 위치를 볼 수 있습니다
+</div>
+
+<!-- Game Over Overlay -->
+<div id="gameOverOverlay" class="game-over-overlay" style="display:none;">
+  <div class="go-content">
+    <div class="go-title" id="goTitle">🎉 게임 종료</div>
+    <div class="go-subtitle" id="goSubtitle">시민팀 승리!</div>
+    <div class="go-stats" id="goStats"></div>
+    <div class="go-roles" id="goRoles"></div>
+    <button class="btn-gold" onclick="returnToLobby()">🏰 로비로 돌아가기</button>
+  </div>
+</div>
+
+<!-- Zone Closure Flash -->
+<div id="zoneClosure" class="zone-closure-flash" style="display:none;">
+  <div class="zcf-text">🔴 구역이 폐쇄되었습니다!</div>
+</div>
+
+<!-- Main Game Layout -->
+<div id="gameLayout" class="game-layout" style="display:none;">
+  
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="tb-left">
+      <span class="tb-title">⚔️ SHADOW LAND</span>
+      <span class="tb-turn" id="tbTurn">Turn 1</span>
+    </div>
+    <div class="tb-center">
+      <div class="timer-container">
+        <div class="timer-ring" id="timerRing">
+          <svg viewBox="0 0 60 60" class="timer-svg">
+            <circle cx="30" cy="30" r="26" class="timer-track"/>
+            <circle cx="30" cy="30" r="26" class="timer-fill" id="timerCircle"/>
+          </svg>
+          <div class="timer-num" id="timerNum">120</div>
+        </div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-team-info">
+        <span class="team-badge citizen" id="tbCitizens">🔵 0</span>
+        <span style="color:#555">vs</span>
+        <span class="team-badge mafia" id="tbMafia">🔴 0</span>
+      </div>
+      <div class="tb-closed" id="tbClosed">폐쇄: 0/20</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="game-content">
+    
+    <!-- LEFT: Map Area -->
+    <div class="map-area" id="mapArea">
+      <!-- Zone background layer -->
+      <div class="zone-bg" id="zoneBg"></div>
+      
+      <!-- Map Grid -->
+      <div class="map-grid" id="mapGrid">
+        <!-- 20 zones rendered by JS -->
+      </div>
+      
+      <!-- Move overlay -->
+      <div class="move-overlay" id="moveOverlay" style="display:none;">
+        <div class="move-overlay-header">
+          <span>🗺️ 이동할 구역 선택</span>
+          <button onclick="closeMoveOverlay()" class="btn-close-overlay">✕</button>
+        </div>
+        <div class="move-map-grid" id="moveMapGrid">
+          <!-- Same grid but for selection -->
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Info Panel -->
+    <div class="info-panel" id="infoPanel">
+      
+      <!-- Player Info Card -->
+      <div class="panel-section player-info-section">
+        <div class="ps-header">
+          <span class="ps-title">📊 내 정보</span>
+          <span class="my-role-badge" id="myRoleBadge">-</span>
+        </div>
+        <div class="stats-block">
+          <div class="stat-bar-row">
+            <span class="stat-icon">⚔️</span>
+            <span class="stat-name">공격</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill atk" id="statAtkBar"></div></div>
+            <span class="stat-num" id="statAtk">3</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-icon">🛡️</span>
+            <span class="stat-name">방어</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill def" id="statDefBar"></div></div>
+            <span class="stat-num" id="statDef">2</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-icon">💚</span>
+            <span class="stat-name">체력</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill hp" id="statHpBar"></div></div>
+            <span class="stat-num" id="statHp">4/4</span>
+          </div>
+        </div>
+        <!-- Status effects -->
+        <div class="status-effects-row" id="statusEffectsRow"></div>
+        <!-- Buffs -->
+        <div class="buffs-row" id="buffsRow"></div>
+      </div>
+
+      <!-- Current Zone -->
+      <div class="panel-section zone-info-section">
+        <div class="ps-header">
+          <span class="ps-title">📍 현재 구역</span>
+        </div>
+        <div class="current-zone-card" id="currentZoneCard">
+          <div class="cz-name" id="czName">-</div>
+          <div class="cz-desc" id="czDesc">-</div>
+          <div class="cz-bonus" id="czBonus"></div>
+          <div class="cz-contents">
+            <div class="cz-monsters" id="czMonsters"></div>
+            <div class="cz-gimmicks" id="czGimmicks"></div>
+          </div>
+          <div class="cz-players" id="czPlayers"></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="panel-section actions-section" id="actionsSection">
+        <div class="ps-header"><span class="ps-title">🎮 행동 선택</span></div>
+        <div class="action-grid" id="actionGrid">
+          <!-- Actions populated by JS based on role -->
+        </div>
+      </div>
+
+      <!-- Turn Status -->
+      <div class="panel-section turn-section">
+        <div class="turn-progress-row">
+          <span class="tp-label" id="tpLabel">대기 중...</span>
+          <span class="tp-count" id="tpCount">0/0</span>
+        </div>
+        <div class="turn-bar-bg"><div class="turn-bar-fill" id="turnBarFill"></div></div>
+        <div class="turn-btns">
+          <button class="btn-turn-end" id="btnTurnEnd" onclick="submitTurn()">
+            <span id="btnTurnText">✅ 턴 완료</span>
+          </button>
+          <button class="btn-turn-cancel" id="btnTurnCancel" onclick="cancelTurn()" style="display:none;">
+            ↩️ 취소
+          </button>
+        </div>
+      </div>
+
+      <!-- Evidence -->
+      <div class="panel-section evidence-section" id="evidenceSection">
+        <div class="ps-header">
+          <span class="ps-title">🔍 증거</span>
+          <span class="evidence-count" id="evidenceCount">0/3</span>
+        </div>
+        <div class="evidence-cards" id="evidenceCards">
+          <div class="ev-card empty">?</div>
+          <div class="ev-card empty">?</div>
+          <div class="ev-card empty">?</div>
+        </div>
+        <button class="btn-collect-evidence" id="btnCollectEvidence" onclick="collectEvidence()" style="opacity:0.5;pointer-events:none;">
+          증거 수집
+        </button>
+        <button class="btn-tribunal" id="btnTribunal" onclick="startTribunal()" style="display:none;">
+          ⚖️ 심판 의식 시작
+        </button>
+      </div>
+
+      <!-- Team / Players Status -->
+      <div class="panel-section team-section">
+        <div class="ps-header"><span class="ps-title">👥 플레이어 현황</span></div>
+        <div class="players-list" id="playersList"></div>
+      </div>
+      
+      <!-- Event Log -->
+      <div class="panel-section log-section">
+        <div class="ps-header"><span class="ps-title">📋 이벤트 로그</span></div>
+        <div class="event-log" id="eventLog"></div>
+      </div>
+
+      <!-- Team Chat -->
+      <div class="panel-section chat-section-game">
+        <div class="ps-header">
+          <span class="ps-title">💬 팀 채팅</span>
+          <span class="chat-tag" id="chatTeamTag">-</span>
+        </div>
+        <div class="game-chat-messages" id="gameChatMessages"></div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="gameChatInput" placeholder="메시지..." maxlength="200"/>
+          <button class="btn-chat-send" onclick="sendTeamChat()">↑</button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- Combat Popup Modal -->
+<div id="combatModal" class="modal-overlay" style="display:none;">
+  <div class="combat-modal">
+    <div class="cm-title">⚔️ 전투</div>
+    <div class="cm-players">
+      <div class="cm-side my-side">
+        <div class="cm-avatar" id="cmMyAvatar">🔵</div>
+        <div class="cm-name" id="cmMyName">나</div>
+        <div class="cm-stats-mini">
+          <div>ATK <span id="cmMyAtk">-</span></div>
+          <div>DEF <span id="cmMyDef">-</span></div>
+          <div>HP <span id="cmMyHp">-</span></div>
+        </div>
+      </div>
+      <div class="cm-vs">⚔️</div>
+      <div class="cm-side enemy-side">
+        <div class="cm-avatar" id="cmEnemyAvatar">🔴</div>
+        <div class="cm-name" id="cmEnemyName">적</div>
+        <div class="cm-stats-mini">
+          <div>ATK <span id="cmEnemyAtk">-</span></div>
+          <div>DEF <span id="cmEnemyDef">-</span></div>
+          <div>HP <span id="cmEnemyHp">-</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cm-prediction" id="cmPrediction">
+      <div class="cm-dmg-row">
+        <span>예상 받는 피해:</span>
+        <span class="dmg-red" id="cmDmgTake">-</span>
+      </div>
+      <div class="cm-dmg-row">
+        <span>예상 주는 피해:</span>
+        <span class="dmg-green" id="cmDmgDeal">-</span>
+      </div>
+    </div>
+    <div class="cm-threat" id="cmThreat">-</div>
+    <div class="cm-buttons">
+      <button class="btn-fight" id="btnFight" onclick="confirmFight()">⚔️ 싸우기</button>
+      <button class="btn-flee" onclick="closeCombatModal()">🏃 도망치기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Target Select Modal -->
+<div id="targetModal" class="modal-overlay" style="display:none;">
+  <div class="target-modal">
+    <div class="tm-title" id="tmTitle">대상 선택</div>
+    <div class="target-list" id="targetList"></div>
+    <button class="btn-cancel-target" onclick="closeTargetModal()">취소</button>
+  </div>
+</div>
+
+<!-- Tribunal Modal -->
+<div id="tribunalModal" class="modal-overlay" style="display:none;">
+  <div class="tribunal-modal">
+    <div class="tb-title">⚖️ 심판 의식</div>
+    <div class="tb-target" id="tbTarget">대상: -</div>
+    <div class="tb-timer" id="tbTimer">60초 남음</div>
+    <div class="tb-vote-count" id="tbVoteCount">0명 투표</div>
+    <div class="tb-buttons">
+      <button class="btn-guilty" onclick="voteTribunal('guilty')">👍 유죄</button>
+      <button class="btn-innocent" onclick="voteTribunal('innocent')">👎 무죄</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ping Notification -->
+<div id="pingNotif" class="ping-notification" style="display:none;">
+  <div class="pn-text" id="pnText">📍 핑!</div>
+</div>
+
+<!-- Damage Float Container -->
+<div id="damageFloats" class="damage-floats"></div>
+
+<script src="js/ws.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/map.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

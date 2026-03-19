@@ -1,0 +1,309 @@
+/* ===== MRPG: Shadow Land - Main CSS ===== */
+/* Dark Fantasy Theme */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a1a;
+  --bg2: #0f0f25;
+  --bg3: #141430;
+  --gold: #c4a35a;
+  --gold-light: #e8c87a;
+  --gold-dark: #8B6914;
+  --red: #e63946;
+  --red-dark: #c00000;
+  --green: #2dc653;
+  --blue: #3498db;
+  --teal: #17a589;
+  --purple: #9b59b6;
+  --text: #e8e0d0;
+  --text-dim: #999;
+  --border: rgba(255,255,255,0.08);
+  --border-gold: rgba(196,163,90,0.3);
+  --panel-bg: rgba(255,255,255,0.04);
+}
+
+html, body { 
+  background: var(--bg); 
+  color: var(--text); 
+  font-family: 'Rajdhani', sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dark) transparent;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+/* ===== UTILITY ===== */
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #0a0a1a;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(196,163,90,0.4); }
+
+.btn-red {
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+/* ===== ROLE REVEAL ===== */
+.role-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.5s ease;
+}
+
+.role-reveal-content {
+  text-align: center;
+}
+
+.rr-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  color: var(--text-dim);
+  letter-spacing: 4px;
+  margin-bottom: 30px;
+}
+
+/* Flip Card */
+.flip-card {
+  width: 200px;
+  height: 280px;
+  perspective: 1000px;
+  margin: 0 auto 20px;
+  cursor: pointer;
+}
+
+.flip-card-inner {
+  width: 100%;
+  height: 100%;
+  transition: transform 1s;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.flip-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.flip-card-front {
+  background: linear-gradient(135deg, #1a1a3e, #0d0d2a);
+  border: 2px solid rgba(196,163,90,0.4);
+}
+
+.card-mystery {
+  font-size: 5rem;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  animation: pulse 1.5s ease infinite;
+}
+
+.card-mystery-text {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.flip-card-back {
+  background: linear-gradient(135deg, #1a1a3e, #0d0d2a);
+  border: 2px solid var(--gold);
+  transform: rotateY(180deg);
+  box-shadow: 0 0 30px rgba(196,163,90,0.3);
+}
+
+.role-emoji { font-size: 4rem; }
+.role-reveal-name { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); }
+.role-reveal-team { color: var(--text-dim); font-size: 0.9rem; }
+.role-reveal-desc { color: var(--text); font-size: 0.85rem; text-align: center; }
+
+.rr-countdown {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  font-family: 'Cinzel', serif;
+  animation: pulse 1s ease infinite;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+/* ===== SPECTATOR BANNER ===== */
+.spectator-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(155,89,182,0.3);
+  border-bottom: 2px solid var(--purple);
+  color: var(--purple);
+  text-align: center;
+  padding: 8px;
+  font-size: 0.9rem;
+  z-index: 100;
+}
+
+/* ===== GAME OVER ===== */
+.game-over-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.go-content {
+  text-align: center;
+  background: var(--bg3);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 600px;
+  width: 90%;
+  animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes scaleIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.go-title {
+  font-family: 'Cinzel', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 10px;
+  text-shadow: 0 0 30px rgba(196,163,90,0.6);
+}
+
+.go-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: 1.4rem;
+  margin-bottom: 20px;
+}
+
+.go-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 15px 0;
+}
+
+.go-role-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+/* ===== ZONE CLOSURE FLASH ===== */
+.zone-closure-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(230,57,70,0.15);
+  border: 4px solid var(--red);
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: zonePulse 0.5s ease 3;
+}
+
+@keyframes zonePulse {
+  0%,100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.zcf-text {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  color: var(--red);
+  font-weight: 900;
+  text-shadow: 0 0 20px rgba(230,57,70,0.8);
+}
+
+/* ===== PING NOTIFICATION ===== */
+.ping-notification {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: rgba(196,163,90,0.2);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 20px;
+  z-index: 500;
+  animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ===== DAMAGE FLOATS ===== */
+.damage-floats { position: fixed; inset: 0; pointer-events: none; z-index: 600; }
+
+.damage-float {
+  position: absolute;
+  font-family: 'Cinzel', serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  animation: floatUp 1.5s ease forwards;
+  pointer-events: none;
+}
+
+.damage-float.dmg { color: var(--red); text-shadow: 0 0 10px rgba(230,57,70,0.8); }
+.damage-float.heal { color: var(--green); text-shadow: 0 0 10px rgba(45,198,83,0.8); }
+
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-60px); opacity: 0; }
+}
+
+/* ===== MODAL OVERLAYS ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
